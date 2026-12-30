@@ -12,7 +12,7 @@ import {
 } from "../components/actions";
 
 const inputClass =
-  "w-full rounded-lg border border-stone-200 bg-stone-50 py-2.5 pr-3 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none";
+  "w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-3 pl-10 text-base text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none sm:text-sm";
 
 export default function ForgetPass() {
   const router = useRouter();
@@ -69,7 +69,7 @@ export default function ForgetPass() {
   };
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center text-center px-6 py-16">
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-stone-50 px-4 py-10 text-center sm:px-6 sm:py-16">
       <div className="w-full max-w-sm">
         <Link
           href="/"
@@ -128,7 +128,7 @@ export default function ForgetPass() {
             <button
               type="submit"
               disabled={isPending}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-stone-900 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-stone-900 py-3 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:py-2.5"
             >
               {isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
               {isPending ? "Mengirim..." : "Kirim OTP"}
@@ -161,7 +161,7 @@ export default function ForgetPass() {
             <button
               type="submit"
               disabled={isPending}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-stone-900 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-stone-900 py-3 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:py-2.5"
             >
               {isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
               {isPending ? "Memverifikasi..." : "Verifikasi OTP"}
@@ -202,7 +202,7 @@ export default function ForgetPass() {
             <button
               type="submit"
               disabled={isPending}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-stone-900 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-stone-900 py-3 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:py-2.5"
             >
               {isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
               {isPending ? "Menyimpan..." : "Reset Password"}

@@ -2,12 +2,9 @@
 
 import {
   Banknote,
-  CheckCircle2,
-  Clock,
   CreditCard,
   Minus,
   Plus,
-  Printer,
   QrCode,
   Search,
   ShoppingBag,
@@ -18,30 +15,19 @@ import {
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { saveTransaction } from "@/app/components/transactionActions";
+import ReceiptDialog from "@/app/components/receiptDialog";
 import { useProducts, type Product } from "@/lib/products";
+import {
+  formatRupiah,
+  type OrderType,
+  type PaymentMethod,
+  type Transaction,
+} from "@/lib/transactions";
 
 export type { Product };
 
-type PaymentMethod = "Tunai" | "QRIS" | "Kartu";
-type OrderType = "Dine In" | "Take Away";
-
-type ReceiptLine = { name: string; price: number; quantity: number };
-
 type CartItem = { product: Product; quantity: number };
-
-type Receipt = {
-  id: string;
-  customer: string;
-  orderType: OrderType;
-  method: PaymentMethod;
-  lines: ReceiptLine[];
-  subtotal: number;
-  discount: number;
-  total: number;
-  cash: number;
-  change: number;
-  time: string;
-};
 
 const paymentMethods: {
   value: PaymentMethod;
@@ -51,14 +37,6 @@ const paymentMethods: {
   { value: "QRIS", icon: QrCode },
   { value: "Kartu", icon: CreditCard },
 ];
-
-function formatRupiah(value: number) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
 
 export default function Kasir() {
   const { products } = useProducts();
@@ -71,7 +49,9 @@ export default function Kasir() {
   const [method, setMethod] = useState<PaymentMethod>("Tunai")
   const [paymentOpen, setPaymentOpen] = useState(false)
   const [cashReceived, setCashReceived] = useState("")
-  const [receipt, setReceipt] = useState<Receipt | null>(null)
+  const [receipt, setReceipt] = useState<Transaction | null>(null)
+  const [savingPayment, setSavingPayment] = useState(false)
+  const [paymentError, setPaymentError] = useState<string | null>(null)
 
   const cart = useMemo(
     () =>
@@ -161,49 +141,54 @@ export default function Kasir() {
     }
     setMethod("Tunai");
     setCashReceived("");
+    setPaymentError(null);
     setPaymentOpen(true);
   }
 
-  function confirmPayment() {
+  async function confirmPayment() {
     const cash = Number(cashReceived) || 0;
     if (method === "Tunai" && cash < total) {
       return;
     }
 
-    const now = new Date();
-    setReceipt({
-      id: `TRX-${String(now.getTime()).slice(-6)}`,
-      customer: customer.trim() || "Pelanggan Umum",
-      orderType,
-      method,
-      lines: cart.map(({ product, quantity }) => ({
-        name: product.name,
-        price: product.price,
-        quantity,
-      })),
-      subtotal,
-      discount: discountValue,
-      total,
-      cash: method === "Tunai" ? cash : total,
-      change: method === "Tunai" ? cash - total : 0,
-      time: now.toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    });
+    setSavingPayment(true);
+    setPaymentError(null);
 
-    setPaymentOpen(false);
-    setSelectedItems([]);
-    setCustomer("");
-    setDiscount(0);
-    setCashReceived("");
+    try {
+      const result = await saveTransaction({
+        customer: customer.trim() || "Pelanggan Umum",
+        orderType,
+        method,
+        lines: cart.map(({ product, quantity }) => ({
+          name: product.name,
+          price: product.price,
+          quantity,
+        })),
+        discount: discountValue,
+        cash: method === "Tunai" ? cash : total,
+      });
+
+      if (result.error || !result.transaction) {
+        setPaymentError(result.error ?? "Gagal menyimpan transaksi");
+        return;
+      }
+
+      setReceipt(result.transaction);
+      setPaymentOpen(false);
+      setSelectedItems([]);
+      setCustomer("");
+      setDiscount(0);
+      setCashReceived("");
+    } finally {
+      setSavingPayment(false);
+    }
   }
 
   return (
     <>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_380px]">
-        <div className="flex flex-col gap-4">
-          <div className=" flex flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-col gap-3">
             <label className="relative block">
               <Search
                 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-stone-400"
@@ -215,17 +200,17 @@ export default function Kasir() {
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Cari produk..."
                 autoFocus
-                className="w-full rounded-xl border border-stone-200 bg-white py-3 pr-3 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline"
+                className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pr-3 pl-10 text-base text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline sm:py-3 sm:text-sm"
               />
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
               {categories.map((item) => (
                 <button
                   key={item}
                   type="button"
                   onClick={() => setcategory(item)}
                   aria-pressed={category === item}
-                  className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 ${
+                  className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 ${
                     category === item
                       ? "border-stone-900 bg-stone-900 text-white"
                       : "border-stone-200 bg-white text-stone-600 hover:bg-stone-100"
@@ -237,7 +222,7 @@ export default function Kasir() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 2xl:grid-cols-4">
             {filteredProducts.map((product) => {
               const cartItem = cart.find(
                 (item) => item.product.id === product.id,
@@ -249,30 +234,30 @@ export default function Kasir() {
                   type="button"
                   onClick={() => addToCart(product)}
                   aria-pressed={inCart}
-                  className={`group relative flex flex-col items-start gap-3 rounded-xl border bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-stone-400 ${
+                  className={`group relative flex min-w-0 flex-col items-start gap-2 rounded-xl border bg-white p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-stone-400 sm:gap-3 sm:p-4 ${
                     inCart
                       ? "border-stone-900"
                       : "border-stone-200 hover:border-stone-300"
                   }`}
                 >
                   {cartItem ? (
-                    <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-stone-900 text-xs font-semibold text-white">
+                    <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-stone-900 text-[11px] font-semibold text-white sm:size-6 sm:text-xs">
                       {cartItem.quantity}
                     </span>
                   ) : null}
 
-                  <span className=" flex size-10 items-center justify-center rounded-lg bg-stone-100 text-sm font-semibold text-stone-700 transition-colors group-hover:bg-stone-900 group-hover:text-white">
+                  <span className="flex size-9 items-center justify-center rounded-lg bg-stone-100 text-sm font-semibold text-stone-700 transition-colors group-hover:bg-stone-900 group-hover:text-white sm:size-10">
                     {product.name.charAt(0)}
                   </span>
                   <div className="min-w-0">
-                    <p className="line-clamp-2 text-sm font-semibold text-stone-900">
+                    <p className="line-clamp-2 text-xs font-semibold text-stone-900 sm:text-sm">
                       {product.name}
                     </p>
-                    <p className=" text-xs text-stone-500">
+                    <p className="text-[11px] text-stone-500 sm:text-xs">
                       {product.category}
                     </p>
                   </div>
-                  <span className="mt-auto text-sm font-bold text-stone-900">
+                  <span className="mt-auto text-xs font-bold text-stone-900 sm:text-sm">
                     {formatRupiah(product.price)}
                   </span>
                 </button>
@@ -286,7 +271,7 @@ export default function Kasir() {
           ) : null}
         </div>
 
-        <aside className="flex h-fit flex-col rounded-2xl border border-stone-200 bg-white shadow-sm xl:sticky xl:top-24">
+        <aside id="cart-panel" className="flex h-fit scroll-mt-20 flex-col rounded-2xl border border-stone-200 bg-white shadow-sm xl:sticky xl:top-24">
           <div className="flex items-center justify-between border-b border-stone-200 px-5 py-4">
             <div className="flex items-center gap-2">
               <ShoppingCart
@@ -324,7 +309,7 @@ export default function Kasir() {
                   value={customer}
                   onChange={(event) => setCustomer(event.target.value)}
                   placeholder="Masukan nama"
-                  className="w-full rounded-lg border border-stone-200 bg-stone-50 py-2 pr-3 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none"
+                  className="w-full rounded-lg border border-stone-200 bg-stone-50 py-2 pr-3 pl-10 text-base text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none sm:text-sm"
                 />
               </span>
             </label>
@@ -384,9 +369,9 @@ export default function Kasir() {
                           type="button"
                           onClick={() => decreaseQuantity(item.product.id)}
                           aria-label={`Kurangi ${item.product.name}`}
-                          className="flex size-7 items-center justify-center rounded-md border border-stone-200 text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
+                          className="flex size-8 items-center justify-center rounded-md border border-stone-200 text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 sm:size-7"
                         >
-                          <Minus className="size-3.5" aria-hidden="true" />
+                          <Minus className="size-4 sm:size-3.5" aria-hidden="true" />
                         </button>
                         <span className="w-8 text-center text-sm font-semibold text-stone-900">
                           {item.quantity}
@@ -395,9 +380,9 @@ export default function Kasir() {
                           type="button"
                           onClick={() => increaseQuantity(item.product.id)}
                           aria-label={`Tambah ${item.product.name}`}
-                          className="flex size-7 items-center justify-center rounded-md border border-stone-200 text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
+                          className="flex size-8 items-center justify-center rounded-md border border-stone-200 text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 sm:size-7"
                         >
-                          <Plus className="size-3.5" aria-hidden="true" />
+                          <Plus className="size-4 sm:size-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -411,7 +396,7 @@ export default function Kasir() {
                         type="button"
                         onClick={() => removeItem(item.product.id)}
                         aria-label={`Hapus ${item.product.name}`}
-                        className="text-stone-400 transition-colors hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
+                        className="flex size-8 items-center justify-center rounded-md text-stone-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 sm:size-auto sm:hover:bg-transparent"
                       >
                         <Trash2 className="size-4" aria-hidden="true" />
                       </button>
@@ -432,7 +417,7 @@ export default function Kasir() {
                 value={discount || ""}
                 onChange={(event) => handleDiscount(event.target.value)}
                 placeholder="0"
-                className="w-28 rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-right text-sm text-stone-900 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none"
+                className="w-28 rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-right text-base text-stone-900 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none sm:text-sm"
               />
             </label>
 
@@ -468,6 +453,30 @@ export default function Kasir() {
         </aside>
       </div>
 
+      {cart.length > 0 ? (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur xl:hidden">
+          <div className="mx-auto flex max-w-4xl items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-stone-500">{totalItems} item</p>
+              <p className="truncate text-base font-bold text-stone-900">
+                {formatRupiah(total)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                document
+                  .getElementById("cart-panel")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
+              className="min-h-11 shrink-0 rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2"
+            >
+              Lihat Pesanan
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {paymentOpen ? (
         <PaymentDialog
           total={total}
@@ -475,13 +484,19 @@ export default function Kasir() {
           onMethodChange={setMethod}
           cashReceived={cashReceived}
           onCashChange={setCashReceived}
-          onClose={() => setPaymentOpen(false)}
+          onClose={() => {
+            if (!savingPayment) {
+              setPaymentOpen(false);
+            }
+          }}
           onConfirm={confirmPayment}
+          saving={savingPayment}
+          error={paymentError}
         />
       ) : null}
 
       {receipt ? (
-        <ReceiptDialog receipt={receipt} onClose={() => setReceipt(null)} />
+        <ReceiptDialog transaction={receipt} onClose={() => setReceipt(null)} />
       ) : null}
     </>
   );
@@ -495,6 +510,8 @@ function PaymentDialog({
   onCashChange,
   onClose,
   onConfirm,
+  saving,
+  error,
 }: {
   total: number;
   method: PaymentMethod;
@@ -503,6 +520,8 @@ function PaymentDialog({
   onCashChange: (value: string) => void;
   onClose: () => void;
   onConfirm: () => void;
+  saving: boolean;
+  error: string | null;
 }) {
   const cash = Number(cashReceived) || 0;
   const change = cash - total;
@@ -525,12 +544,12 @@ function PaymentDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="payment-title"
     >
-      <div className="w-full max-w-md rounded-2xl bg-white shadow-xl">
+      <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white shadow-xl">
         <div className="flex items-start justify-between border-b border-stone-200 px-5 py-4">
           <div>
             <h2
@@ -547,8 +566,9 @@ function PaymentDialog({
           <button
             type="button"
             onClick={onClose}
+            disabled={saving}
             aria-label="Tutup"
-            className="flex size-8 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
+            className="flex size-8 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
@@ -589,7 +609,7 @@ function PaymentDialog({
                   value={cashReceived}
                   onChange={(event) => onCashChange(event.target.value)}
                   placeholder="0"
-                  className="w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2.5 text-right text-lg font-semibold text-stone-900 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none"
+                  className="w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2.5 text-right text-base font-semibold text-stone-900 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none sm:text-lg"
                 />
               </label>
 
@@ -628,21 +648,31 @@ function PaymentDialog({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-stone-200 px-5 py-4">
+        {error ? (
+          <p
+            role="alert"
+            className="mx-5 mb-1 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
+          >
+            {error}
+          </p>
+        ) : null}
+
+        <div className="flex flex-col gap-2 border-t border-stone-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-stone-200 px-4 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
+            disabled={saving}
+            className="min-h-10 w-full rounded-lg border border-stone-200 px-4 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             Batal
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            disabled={!canConfirm}
-            className="rounded-lg bg-stone-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={!canConfirm || saving}
+            className="min-h-10 w-full rounded-lg bg-stone-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
-            Konfirmasi Bayar
+            {saving ? "Menyimpan..." : "Konfirmasi Bayar"}
           </button>
         </div>
       </div>
@@ -650,115 +680,3 @@ function PaymentDialog({
   );
 }
 
-
-
-
-function ReceiptDialog({
-  receipt,
-  onClose,
-}: {
-  receipt: Receipt;
-  onClose: () => void;
-}) {
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="receipt-title"
-    >
-      <div className="w-full max-w-sm rounded-2xl bg-white shadow-xl">
-        <div className="flex flex-col items-center gap-2 border-b border-dashed border-stone-200 px-5 py-5 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-            <CheckCircle2 className="size-7" aria-hidden="true" />
-          </span>
-          <h2
-            id="receipt-title"
-            className="text-base font-semibold text-stone-900"
-          >
-            Pembayaran Berhasil
-          </h2>
-          <p className="text-sm text-stone-500">
-            {receipt.method} · {formatRupiah(receipt.total)}
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-2 px-5 py-4 text-sm">
-          <div className="flex items-center justify-between text-xs text-stone-500">
-            <span>{receipt.id}</span>
-            <span className="inline-flex items-center gap-1">
-              <Clock className="size-3.5" aria-hidden="true" />
-              {receipt.time}
-            </span>
-          </div>
-          <div className="flex items-center justify-between text-stone-600">
-            <span>{receipt.customer}</span>
-            <span>{receipt.orderType}</span>
-          </div>
-
-          <div className="mt-2 max-h-48 overflow-y-auto border-y border-dashed border-stone-200 py-2">
-            <ul className="flex flex-col gap-1.5">
-              {receipt.lines.map((line, index) => (
-                <li
-                  key={`${line.name}-${index}`}
-                  className="flex items-start justify-between gap-2 text-stone-700"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate">{line.name}</span>
-                    <span className="block text-xs text-stone-500">
-                      {line.quantity} x {formatRupiah(line.price)}
-                    </span>
-                  </span>
-                  <span className="shrink-0">
-                    {formatRupiah(line.price * line.quantity)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="flex items-center justify-between text-stone-500">
-            <span>Subtotal</span>
-            <span>{formatRupiah(receipt.subtotal)}</span>
-          </div>
-          {receipt.discount > 0 ? (
-            <div className="flex items-center justify-between text-emerald-600">
-              <span>Diskon</span>
-              <span>-{formatRupiah(receipt.discount)}</span>
-            </div>
-          ) : null}
-          <div className="flex items-center justify-between font-semibold text-stone-900">
-            <span>Total</span>
-            <span>{formatRupiah(receipt.total)}</span>
-          </div>
-          <div className="flex items-center justify-between text-stone-500">
-            <span>Dibayar</span>
-            <span>{formatRupiah(receipt.cash)}</span>
-          </div>
-          <div className="flex items-center justify-between text-stone-500">
-            <span>Kembalian</span>
-            <span>{formatRupiah(receipt.change)}</span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 border-t border-stone-200 px-5 py-4">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-stone-200 px-4 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
-          >
-            <Printer className="size-4" aria-hidden="true" />
-            Cetak
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2"
-          >
-            Transaksi Baru
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}

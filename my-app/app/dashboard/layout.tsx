@@ -44,27 +44,28 @@ async function ProductsLoader({ children }: { children: ReactNode }) {
 export default function Layout({children} : {children: ReactNode}) {
   return (
     <div className='flex min-h-screen flex-col bg-stone-100'>
-      <header className='sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-stone-200 bg-white px-4 sm:px-6'>
-        <>
-        <span>
-          <Store className='size-5' aria-hidden="true"/>
-        </span>
-        <span className='hidden sm:block'>
-          <span className='block text-sm font-bold text-stone-900'>
-            Becoffee
+      <header className='sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-stone-200 bg-white px-3 sm:h-16 sm:px-6'>
+        <div className='flex min-w-0 items-center gap-2'>
+          <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-stone-100'>
+            <Store className='size-5' aria-hidden="true"/>
           </span>
-          <span className='block text-xs text-stone-500'>
-            Kasir
+          <span className='min-w-0'>
+            <span className='block truncate text-sm font-bold text-stone-900'>
+              Becoffee
+            </span>
+            <span className='block text-xs text-stone-500'>
+              Kasir
+            </span>
           </span>
-        </span>
-        </>
+        </div>
 
-        <div className='flex items-center gap-2 sm:gap-3'>
+        <div className='flex shrink-0 items-center gap-2 sm:gap-3'>
           <Link
-          href=""
-          className='inline-flex items-center gap-2 rounded-lg border border-stone-200 px-3 py-2 text-sm font-medium text-stone-600 transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400'>
+          href="/dashboard/riwayat"
+          aria-label="Riwayat"
+          className='inline-flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-lg border border-stone-200 px-3 py-2 text-sm font-medium text-stone-600 transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400'>
             <ReceiptText className='size-4' aria-hidden="true"/>
-            <span className=' hidden sm:inline'>Riwayat</span>
+            <span className='hidden sm:inline'>Riwayat</span>
           </Link>
           <Suspense
             fallback={
@@ -79,11 +80,11 @@ export default function Layout({children} : {children: ReactNode}) {
         </div>
       </header>
 
-      <main className="flex-1 p-4 sm:p-6">
+      <main className="flex-1 p-3 pb-28 sm:p-6 sm:pb-28 xl:pb-6">
         <Suspense
           fallback={
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_380px]">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 2xl:grid-cols-4">
                 {Array.from({ length: 8 }).map((_, index) => (
                   <div
                     key={index}

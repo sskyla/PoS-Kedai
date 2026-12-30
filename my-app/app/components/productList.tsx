@@ -42,8 +42,8 @@ export default function ProductList() {
   }
 
   return (
-    <section className="w-full rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
-      <div className="mb-4 flex items-center gap-2">
+    <section className="w-full rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         <Package className="size-5 text-stone-500" aria-hidden="true" />
         <h2 className="text-base font-semibold text-stone-900">
           Daftar Produk
@@ -58,11 +58,11 @@ export default function ProductList() {
           Belum ada produk tersimpan.
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
           {products.map((product) => (
             <li
               key={product.id}
-              className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-stone-50 p-4"
+              className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-stone-50 p-3 sm:p-4"
             >
               <div className="flex items-start gap-3">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white text-sm font-semibold text-stone-700 ring-1 ring-stone-200">
@@ -83,7 +83,7 @@ export default function ProductList() {
                     setPendingDelete(product);
                   }}
                   aria-label={`Hapus ${product.name}`}
-                  className="flex size-8 shrink-0 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
                 >
                   <Trash2 className="size-4" aria-hidden="true" />
                 </button>
@@ -98,12 +98,12 @@ export default function ProductList() {
 
       {pendingDelete ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-product-title"
         >
-          <div className="w-full max-w-sm rounded-2xl bg-white shadow-xl">
+          <div className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-2xl bg-white shadow-xl">
             <div className="flex items-start justify-between border-b border-stone-200 px-5 py-4">
               <h2
                 id="delete-product-title"
@@ -140,12 +140,12 @@ export default function ProductList() {
               ) : null}
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-stone-200 px-5 py-4">
+            <div className="flex flex-col gap-2 border-t border-stone-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-end">
               <button
                 type="button"
                 onClick={closeDialog}
                 disabled={deleting}
-                className="rounded-lg border border-stone-200 px-4 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-10 w-full rounded-lg border border-stone-200 px-4 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
                 Batal
               </button>
@@ -153,7 +153,7 @@ export default function ProductList() {
                 type="button"
                 onClick={confirmDelete}
                 disabled={deleting}
-                className="rounded-lg bg-red-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-10 w-full rounded-lg bg-red-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
                 {deleting ? "Menghapus..." : "Hapus"}
               </button>

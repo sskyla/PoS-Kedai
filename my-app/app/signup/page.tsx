@@ -9,14 +9,19 @@ import { SignUP } from "../components/actions";
 function SignUp() {
   const [state,formAction,isPending] = useActionState(SignUP,undefined)
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center text-center px-6 py-16">
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-stone-50 px-4 py-10 sm:px-6 sm:py-16">
       <div className="w-full max-w-sm">
-      <Link href="/"
-      className="mb-8 inline-flex pr-45 gap-2 text-sm font-medium text-stone-500 transition-colors hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2">
-      <ArrowLeft className="size-4" aria-hidden="true"/>Kembali
-      </Link>
-        </div>
-      <form action={formAction} className="flex flex-col gap-4">
+        <Link
+          href="/"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-stone-500 transition-colors hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Kembali
+        </Link>
+        <h1 className="mb-4 text-center text-2xl font-bold tracking-tight text-stone-900">
+          Sign Up
+        </h1>
+      <form action={formAction} className="flex w-full flex-col gap-4">
         {state?.error && (
           <p
           role="alert"
@@ -41,7 +46,7 @@ function SignUp() {
         name="name"
         autoComplete="name"
         placeholder="Masukan username"
-        className="w-full rounded-lg border border-stone-200 bg-stone-50 py-2.5 pr-3 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none"
+        className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-3 pl-10 text-base text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none sm:text-sm"
         />
         </span>
 
@@ -53,7 +58,7 @@ function SignUp() {
         name="email"
         autoComplete="email"
         placeholder="Masukan email"
-        className="w-full rounded-lg border border-stone-200 bg-stone-50 py-2.5 pr-3 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none"
+        className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-3 pl-10 text-base text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none sm:text-sm"
         />
         </span>
         <span>
@@ -72,14 +77,12 @@ function SignUp() {
         <button
         type="submit"
         disabled={isPending}
-        className="mt-2 w-full rounded-lg bg-stone-900 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-2 w-full rounded-lg bg-stone-900 py-3 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:py-2.5"
         >
           {isPending ? "Loading..." : "Sign Up" }
         </button>
-        <></>
-      <>
-      </>
       </form>
+      </div>
     </main>
   )
 }

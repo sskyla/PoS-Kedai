@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 
 const inputClassName =
-  "w-full rounded-lg border border-stone-200 bg-stone-50 py-2.5 pr-3 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none";
+  "w-full rounded-lg border border-stone-200 bg-stone-50 py-2.5 pr-3 pl-10 text-base text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none sm:text-sm";
 
 const iconClassName =
   "pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-stone-400";
@@ -137,17 +137,17 @@ export default function AddprodukForm() {
         </p>
       ) : null}
 
-      <div className="mt-2 flex items-center justify-end gap-2">
+      <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
         <Link
           href="/dashboard"
-          className="rounded-lg border border-stone-200 px-4 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
+          className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-stone-200 px-4 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 sm:w-auto"
         >
           Batal
         </Link>
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-stone-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-10 w-full rounded-lg bg-stone-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
         >
           {saving ? "Menyimpan..." : "Simpan Produk"}
         </button>
