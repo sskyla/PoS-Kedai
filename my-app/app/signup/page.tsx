@@ -1,9 +1,13 @@
+'use client'
 
 import {User, Mail, ArrowLeft,} from "lucide-react"
 import Link from "next/link";
 import PasswordInput from "../components/passwordInput"
+import { useActionState } from "react";
+import { SignUP } from "../components/actions";
 
 function SignUp() {
+  const [state,formAction,isPending] = useActionState(SignUP,undefined)
   return (
     <main className="min-h-screen flex flex-col items-center justify-center text-center px-6 py-16">
       <div className="w-full max-w-sm">
@@ -12,14 +16,30 @@ function SignUp() {
       <ArrowLeft className="size-4" aria-hidden="true"/>Kembali
       </Link>
         </div>
-      <form className="flex flex-col gap-4">
+      <form action={formAction} className="flex flex-col gap-4">
+        {state?.error && (
+          <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-left text-sm text-red-600"
+          >
+            {state.error}
+          </p>
+        )}
+        {state?.message && (
+          <p
+          role="status"
+          className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-left text-sm text-green-700"
+          >
+            {state.message}
+          </p>
+        )}
         <span className='relative block'>
           <User className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-stone-400"
           aria-hidden="true" />
         <input 
         type="text"
-        name="username"
-        autoComplete="username"
+        name="name"
+        autoComplete="name"
         placeholder="Masukan username"
         className="w-full rounded-lg border border-stone-200 bg-stone-50 py-2.5 pr-3 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none"
         />
@@ -40,20 +60,21 @@ function SignUp() {
         <PasswordInput
         name="password"
         placeholder="Masukan password"
-        autoComplete="current-password"/>  
+        autoComplete="new-password"/>  
         </span>
         <span>
         <PasswordInput 
-        name="konfisrmasi password"
-        autoComplete="current-password"
+        name="confirmPass"
+        autoComplete="new-password"
         placeholder="Konfirmasi password"
         />
         </span>
         <button
         type="submit"
-        className="mt-2 w-full rounded-lg bg-stone-900 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2"
+        disabled={isPending}
+        className="mt-2 w-full rounded-lg bg-stone-900 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Sign Up
+          {isPending ? "Loading..." : "Sign Up" }
         </button>
         <></>
       <>

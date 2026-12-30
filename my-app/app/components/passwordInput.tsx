@@ -1,16 +1,20 @@
 "use client"
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Eye, EyeOff, Lock } from "lucide-react";
 type PasswordInputProps ={
     name: string;
     placeholder?:string;
     autoComplete?:string;
+    value?:string;
+    onChange?:(event: ChangeEvent<HTMLInputElement>) => void;
 };
 
 export default function PasswordInput({
     name,
     placeholder,
     autoComplete,
+    value,
+    onChange,
 }: PasswordInputProps) {
     const [visible, setvisible] = useState(false);
 
@@ -23,6 +27,8 @@ export default function PasswordInput({
             name={name}
             placeholder={placeholder}
             autoComplete={autoComplete}
+            value={value}
+            onChange={onChange}
             className="w-full rounded-lg border border-stone-200 bg-stone-50 py-2.5 pr-11 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:ring-2 focus:ring-stone-200 focus:outline-none"
             />
             <button 
